@@ -18,41 +18,45 @@ def tool(locale, mode, text, reply, wait='300'):
     return 'index.html', b, run, 560
 
 def review(locale, zh):
-    names = {'translation': '中文' if zh else 'Chinese', 'dictation': '听写' if zh else 'Dictation', 'correction': '改错' if zh else 'Correction', 'building': '连词成句' if zh else 'Sentence building'}
-    exercises = [{'mode': k, 'title': v, 'selected': k == 'translation'} for k, v in names.items()]
-    session = {'run': 1, 'position': 3, 'total': 12, 'phase': 'answered', 'paused': False, 'stepIndex': 0, 'stepCount': 1,
+    session = {'run': 1, 'position': 3, 'total': 12, 'phase': 'answered', 'paused': False, 'mode': 'translation', 'modeName': '中译英' if zh else 'Chinese to English', 'more': True,
       'prompt': '学习一门语言最好的办法，是每天都用它。', 'entryID': 'e1', 'text': 'The best way to learn a language is to use it every day.',
-      'note': '读到的一篇博客' if zh else 'From a blog post', 'groupName': '默认' if zh else 'Default',
+      'note': '读到的一篇博客' if zh else 'From a blog post', 'groups': '博客、口语' if zh else 'Blogs, Speaking',
       'slots': [{'text': w, 'index': i, **({'trailing': '.'} if i == 11 else {})} for i, w in enumerate('The best way to learn a language is to use it every day'.split())],
-      'confirmed': 12, 'words': 12, 'typed': '', 'mistakes': 0, 'grade': 'easy', 'gradeText': 'Perfect', 'answer': 'The best way to learn a language is to use it every day.',
+      'confirmed': 12, 'words': 12, 'typed': '', 'mistakes': 0, 'grade': 'easy', 'gradeText': '很熟练' if zh else 'Easy', 'answer': 'The best way to learn a language is to use it every day.',
       'structure': {'chunks': [
         {'role': 'subject', 'text': 'The best way to learn a language', 'meaning': '学习一门语言最好的办法' if zh else 'the best way to learn a language', 'explanation': '', 'words': [{'text': 'way', 'ipa': 'weɪ', 'gloss': '方法' if zh else 'way'}, {'text': 'learn', 'ipa': 'lɜːn', 'gloss': '学习' if zh else 'learn'}]},
-        {'role': 'predicate', 'text': 'is', 'meaning': '是' if zh else 'is', 'explanation': '', 'words': [{'text': 'is', 'ipa': 'ɪz', 'gloss': '是' if zh else 'is'}]},
+        {'role': 'predicate', 'text': 'is', 'meaning': '是' if zh else 'is', 'explanation': '系动词，连接主语和补语。' if zh else 'A linking verb between the subject and the complement.', 'words': [{'text': 'is', 'ipa': 'ɪz', 'gloss': '是' if zh else 'is'}]},
         {'role': 'complement', 'text': 'to use it', 'meaning': '使用它' if zh else 'to use it', 'explanation': '', 'words': [{'text': 'use', 'ipa': 'juːz', 'gloss': '使用' if zh else 'use'}]},
         {'role': 'adverbial', 'text': 'every day', 'meaning': '每天' if zh else 'every day', 'explanation': '', 'words': [{'text': 'every', 'ipa': 'ˈevri', 'gloss': '每个' if zh else 'every'}, {'text': 'day', 'ipa': 'deɪ', 'gloss': '天' if zh else 'day'}]}]}}
-    view = {'exercises': exercises, 'exercise': 'translation', 'exerciseName': names['translation'], 'scope': 'all', 'scopeName': '全部' if zh else 'All',
-            'groups': [{'id': '', 'name': '默认' if zh else 'Default', 'count': 48}], 'allCount': 48, 'state': 'reviewing', 'session': session, 'showNote': True, 'speakAfterAnswer': False}
+    view = {'state': 'reviewing', 'session': session, 'speakAfterAnswer': False, 'answerSounds': False}
     b = bridge(locale, "case 'Review.Mode':return 'learn'; default: if(n.startsWith('Review.'))return %s;" % J(view),
                {'engine': 'edge', 'aiProvider': 'deepseek', 'split': False, 'pinned': False, 'limit': 4000})
     run = "window.addEventListener('load',async()=>{await new Promise(r=>setTimeout(r,50));handlers['app:mode']&&handlers['app:mode']('learn');setTimeout(()=>{document.activeElement&&document.activeElement.blur();document.body.dataset.h=Math.ceil(document.body.getBoundingClientRect().height)},400);});"
     return 'index.html', b, run, 560
 
-def stats(locale, zh):
-    import random; random.seed(7)
-    days = []
-    for i in range(371):
-        c = 0 if random.random() < (0.75 if i < 250 else 0.3) else random.randint(2, 40)
-        lv = 0 if c == 0 else 1 if c < 10 else 2 if c < 20 else 3 if c < 30 else 4
-        days.append({'date': '2026-11-20', 'count': c, 'level': lv})
-    grades = [('again', '再来一次', 'Again'), ('hard', '有点吃力', 'Hard'), ('good', '记住了', 'Good'), ('easy', '很熟练', 'Easy')]
-    gn = [{'value': v, 'title': z if zh else e} for v, z, e in grades]
-    titles = [('translation', '中文', 'Chinese'), ('dictation', '听写', 'Dictation'), ('correction', '改错', 'Correction'), ('building', '连词成句', 'Sentence building')]
-    by = [{'mode': m, 'title': z if zh else e, 'total': t, 'grades': g} for (m, z, e), t, g in zip(titles, [96, 64, 30, 41],
-          [{'again': 8, 'hard': 14, 'good': 40, 'easy': 34}, {'again': 9, 'hard': 12, 'good': 25, 'easy': 18}, {'again': 4, 'hard': 6, 'good': 12, 'easy': 8}, {'again': 5, 'hard': 9, 'good': 16, 'easy': 11}])]
-    s = {'today': 18, 'streak': 12, 'recent': 231, 'accuracy': 84, 'studyDays': sum(1 for d in days if d['count']), 'yearTotal': sum(d['count'] for d in days), 'empty': False, 'days': days, 'gradeNames': gn, 'byMode': by}
-    today = {'due': 14, 'new': 6, 'done': 18, 'streak': 12, 'total': 48}
-    b = bridge(locale, "case 'Learn.Today':return %s; case 'Learn.Stats':return %s; case 'Learn.Notebook':return {entries:[],total:48,writable:true,status:'ready',saveFailed:false,groups:[{id:'',name:%s,count:48}]};" % (J(today), J(s), J('默认' if zh else 'Default')), {})
-    run = "window.addEventListener('load',async()=>{await new Promise(r=>setTimeout(r,80));document.querySelector('[data-page=\"stats\"]').click();setTimeout(()=>{document.activeElement&&document.activeElement.blur();document.body.dataset.h=640},400);});"
+def saved(locale, zh):
+    texts = [('The best way to learn a language is to use it every day.', '学习一门语言最好的办法，是每天都用它。', ['blog', 'talk']),
+             ("Let's grab a coffee before the meeting starts.", '会议开始前去喝杯咖啡吧。', ['talk']),
+             ('Could you walk me through the changes?', '能带我过一遍这些改动吗？', ['work', 'talk']),
+             ('It depends on what you want to optimize for.', '取决于你想优化什么。', ['work']),
+             ("I'll get back to you by the end of the day.", '我今天下班前回复你。', ['work']),
+             ('She has a point, but the timing is wrong.', '她说得有道理，但时机不对。', ['blog']),
+             ('We are still figuring out the details.', '细节我们还在确定。', []),
+             ('That is easier said than done.', '说起来容易做起来难。', ['talk']),
+             ('Take it one step at a time.', '一步一步来。', []),
+             ("Let's call it a day.", '今天就到这里吧。', ['talk'])]
+    entries = [{'id': 'e%d' % i, 'kind': 'sentence', 'text': t, 'meaning': m, 'note': ('读到的一篇博客' if zh else 'From a blog post') if i == 0 else '',
+                'tags': [], 'origin': 'translation', 'engine': '微软翻译' if zh else 'Microsoft Translator', 'addCount': 1,
+                'createdAt': '2026-12-22T02:00:00Z', 'lastAddedAt': '2026-12-22T02:00:00Z', 'mastered': i in (4, 8), 'due': i in (0, 2, 3), 'groups': g,
+                'practice': [{'at': '2026-12-21T02:00:00Z', 'mode': '中译英' if zh else 'Chinese to English', 'grade': '记住了' if zh else 'Good'}] if i == 0 else []}
+               for i, (t, m, g) in enumerate(texts)]
+    groups = [{'id': i, 'name': z if zh else e, 'count': c} for i, z, e, c in
+              [('blog', '博客', 'Blogs', 14), ('talk', '口语', 'Speaking', 21), ('work', '工作邮件', 'Work email', 9)]]
+    view = {'entries': entries, 'page': 1, 'pages': 3, 'total': 48, 'savedToday': 6, 'groups': groups,
+            'writable': True, 'status': 'ready', 'saveFailed': False, 'maxGroups': False}
+    today = {'left': 14, 'streak': 12, 'total': 48, 'studyDays': 0, 'answers': 0, 'days': []}
+    b = bridge(locale, "case 'Learn.Today':return %s; case 'Learn.Notebook':return %s;" % (J(today), J(view)), {})
+    run = "window.addEventListener('load',async()=>{await new Promise(r=>setTimeout(r,80));document.querySelector('.nav[data-scope=\"all\"]').click();await new Promise(r=>setTimeout(r,80));document.querySelector('#list .row').click();setTimeout(()=>{document.activeElement&&document.activeElement.blur();document.body.dataset.h=640},400);});"
     return 'learn.html', b, run, 900
 
 def shoot(name, page, b, run, width, height=900):
@@ -81,4 +85,4 @@ for locale in ('zh-CN', 'en'):
                                {'Original': 'question', 'Replacement': 'questions', 'Explanation': 'any 后接可数名词复数。' if zh else 'Use the plural after “any”.'}]},
         'diff': [{'Text': 'Thanks for your reply. I ', 'Changed': False}, {'Text': 'have', 'Changed': True}, {'Text': ' attached the report', 'Changed': False}, {'Text': '. Please', 'Changed': True}, {'Text': ' let me know if you have any ', 'Changed': False}, {'Text': 'questions', 'Changed': True}, {'Text': '.', 'Changed': False}]}))
     shoot('review-' + sfx, *review(locale, zh))
-    shoot('stats-' + sfx, *stats(locale, zh), height=640)
+    shoot('saved-' + sfx, *saved(locale, zh), height=640)
